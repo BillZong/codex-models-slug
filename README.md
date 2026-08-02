@@ -531,10 +531,10 @@ All models under this provider share the same `[model_providers.minimax]` block 
 | Context window | 1,000,000 tokens |
 | Max context | 1,000,000 tokens |
 | Effective context % | 95% |
-| Input modalities | `text` |
+| Input modalities | `text`, `image`, `video` |
 | Min Codex client | 0.144.0 |
 | Parallel tool calls | yes |
-| Image detail original | no |
+| Image detail original | yes |
 
 
 #### `anthropic` provider

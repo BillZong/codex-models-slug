@@ -5,9 +5,14 @@
   "context_window": 1000000,
   "max_context_window": 1000000,
   "effective_context_window_percent": 95,
-  "input_modalities": ["text"],
+  "input_modalities": [
+    "text",
+    "image",
+    "video"
+  ],
   "supports_parallel_tool_calls": true,
-  "supports_image_detail_original": false,
+  "supports_image_detail_original": true,
+  "web_search_tool_type": "text_and_image",
   "minimal_client_version": "0.144.0",
   "supported_in_api": true,
   "priority": 3
