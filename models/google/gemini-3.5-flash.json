@@ -1,0 +1,27 @@
+{
+  "slug": "gemini-3.5-flash",
+  "display_name": "Gemini 3.5 Flash",
+  "description": "Google fast/cheap (2026). 1M-token context, $1.50 per MTok input. Best for high-volume agentic coding where cost dominates.",
+  "context_window": 1000000,
+  "max_context_window": 1000000,
+  "effective_context_window_percent": 95,
+  "input_modalities": ["text", "image"],
+  "supports_parallel_tool_calls": true,
+  "supports_image_detail_original": true,
+  "truncation_policy": { "mode": "tokens", "limit": 10000 },
+  "support_verbosity": true,
+  "default_verbosity": "low",
+  "apply_patch_tool_type": "freeform",
+  "web_search_tool_type": "text",
+  "default_reasoning_level": "low",
+  "supported_reasoning_levels": [
+    { "effort": "low",  "description": "Fast responses (default)" },
+    { "effort": "medium","description": "Balanced reasoning" },
+    { "effort": "high", "description": "Deep reasoning" }
+  ],
+  "shell_type": "shell_command",
+  "visibility": "list",
+  "minimal_client_version": "0.144.0",
+  "supported_in_api": true,
+  "priority": 1
+}

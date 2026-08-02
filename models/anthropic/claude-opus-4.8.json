@@ -1,0 +1,27 @@
+{
+  "slug": "claude-opus-4-8",
+  "display_name": "Claude Opus 4.8",
+  "description": "Anthropic Opus 4.8 (May 2026). Stronger coding, agentic workflows and honesty. Same $5/$25 pricing as 4.7. Introduces Effort control + Fast mode + dynamic parallel subagent orchestration in Claude Code.",
+  "context_window": 1000000,
+  "max_context_window": 1000000,
+  "effective_context_window_percent": 95,
+  "input_modalities": ["text", "image"],
+  "supports_parallel_tool_calls": true,
+  "supports_image_detail_original": true,
+  "truncation_policy": { "mode": "tokens", "limit": 10000 },
+  "support_verbosity": true,
+  "default_verbosity": "low",
+  "apply_patch_tool_type": "freeform",
+  "web_search_tool_type": "text",
+  "default_reasoning_level": "high",
+  "supported_reasoning_levels": [
+    { "effort": "low",  "description": "Fast responses" },
+    { "effort": "medium","description": "Balanced effort" },
+    { "effort": "high", "description": "Full Opus 4.8 capability" }
+  ],
+  "shell_type": "shell_command",
+  "visibility": "list",
+  "minimal_client_version": "0.144.0",
+  "supported_in_api": true,
+  "priority": 3
+}

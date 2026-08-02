@@ -1,0 +1,863 @@
+{
+  "models": [
+    {
+      "slug": "deepseek-v4-flash",
+      "display_name": "DeepSeek-V4-Flash",
+      "description": "Latest frontier agentic coding model. Fast, cost-effective MoE (49B active / 1.6T total) tuned for high-throughput Codex usage.",
+      "context_window": 1048576,
+      "max_context_window": 1048576,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": false,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses with lighter reasoning"
+        },
+        {
+          "effort": "high",
+          "description": "Extra high reasoning depth for complex problems"
+        },
+        {
+          "effort": "max",
+          "description": "Maximum reasoning depth for the hardest problems"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 1,
+      "multi_agent_version": "v2",
+      "use_responses_lite": false,
+      "include_skills_usage_instructions": false,
+      "auto_review_model_override": null,
+      "auto_compact_token_limit": null,
+      "comp_hash": "3000",
+      "reasoning_summary_format": "experimental",
+      "default_reasoning_summary": "none",
+      "supports_search_tool": true,
+      "supports_reasoning_summaries": true,
+      "default_service_tier": null,
+      "experimental_supported_tools": [],
+      "tool_mode": null,
+      "upgrade": null,
+      "availability_nux": null
+    },
+    {
+      "slug": "gemini-3.5-flash",
+      "display_name": "Gemini 3.5 Flash",
+      "description": "Google fast/cheap (2026). 1M-token context, $1.50 per MTok input. Best for high-volume agentic coding where cost dominates.",
+      "context_window": 1000000,
+      "max_context_window": 1000000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "low",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses (default)"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced reasoning"
+        },
+        {
+          "effort": "high",
+          "description": "Deep reasoning"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 1
+    },
+    {
+      "slug": "gemini-3.6-flash",
+      "display_name": "Gemini 3.6 Flash",
+      "description": "Google newest Flash. 1M context, $1.50/Mtok input. Designed for production-scale agents: document parsing, chart analysis, code migrations, multi-agent orchestration with fewer output tokens.",
+      "context_window": 1000000,
+      "max_context_window": 1000000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "low",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses (default)"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced reasoning"
+        },
+        {
+          "effort": "high",
+          "description": "Deep reasoning"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 1
+    },
+    {
+      "slug": "gpt-5.5-instant",
+      "display_name": "GPT-5.5 Instant",
+      "description": "OpenAI fast variant (May 2026). 400K-token context, lower latency than flagship GPT-5.5. Drop-in for chat/intent-classification workloads where reasoning depth is less critical.",
+      "context_window": 400000,
+      "max_context_window": 400000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "low",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses (default)"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced reasoning"
+        },
+        {
+          "effort": "high",
+          "description": "Deep reasoning"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 1
+    },
+    {
+      "slug": "gpt-5.6-luna",
+      "display_name": "GPT-5.6 Luna",
+      "description": "OpenAI fast/cheap variant (GPT-5.6 family). ~$0.20 input per MTok. Designed for high-volume, low-stakes tasks where speed and cost matter more than depth.",
+      "context_window": 128000,
+      "max_context_window": 128000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "low",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses (default)"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced reasoning"
+        },
+        {
+          "effort": "high",
+          "description": "Deep reasoning"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 1
+    },
+    {
+      "slug": "kimi-k3",
+      "display_name": "Kimi K3",
+      "description": "Moonshot AI's frontier MoE: 2.8T total / ~104B active params, KDA hybrid linear attention + Attention Residuals, native vision, 1M context. Released 2026-07-17, weights open-sourced 2026-07-27 (Kimi K3 License). API at platform.kimi.ai (OpenAI-/Anthropic-compatible).",
+      "context_window": 1048576,
+      "max_context_window": 1048576,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "max",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses with lighter reasoning"
+        },
+        {
+          "effort": "high",
+          "description": "Deep reasoning for complex tasks"
+        },
+        {
+          "effort": "max",
+          "description": "Maximum reasoning depth (default — official K3 benchmark regime)"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 1,
+      "multi_agent_version": "v2",
+      "use_responses_lite": false,
+      "include_skills_usage_instructions": false,
+      "auto_review_model_override": null,
+      "auto_compact_token_limit": null,
+      "supports_search_tool": true,
+      "supports_reasoning_summaries": true,
+      "default_service_tier": null,
+      "experimental_supported_tools": [],
+      "tool_mode": null,
+      "upgrade": null,
+      "availability_nux": null
+    },
+    {
+      "slug": "claude-sonnet-4-5",
+      "display_name": "Claude Sonnet 4.5",
+      "description": "Anthropic balanced model (Sep 2025). Cost-effective ($3/$15) with SOTA coding. 30-hour focus on long-horizon tasks, OSWorld leader. Best price/quality in the family.",
+      "context_window": 200000,
+      "max_context_window": 200000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "medium",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced effort (default)"
+        },
+        {
+          "effort": "high",
+          "description": "Deep reasoning"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 2
+    },
+    {
+      "slug": "claude-sonnet-4-6",
+      "display_name": "Claude Sonnet 4.6",
+      "description": "Anthropic Sonnet 4.6 (Feb 2026). 1M-token context (beta), strong coding/agent planning, lower hallucination than 4.5. Approaches Opus quality at $3/$15 per MTok.",
+      "context_window": 1000000,
+      "max_context_window": 1000000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "medium",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced effort (default)"
+        },
+        {
+          "effort": "high",
+          "description": "Deep reasoning"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 2
+    },
+    {
+      "slug": "deepseek-v4-pro",
+      "display_name": "DeepSeek-V4-Pro",
+      "description": "Most capable DeepSeek frontier model. MoE 49B active / 1.6T total. Best quality/cost balance for long-horizon agentic coding on 1M context.",
+      "context_window": 1048576,
+      "max_context_window": 1048576,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": false,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses with lighter reasoning"
+        },
+        {
+          "effort": "high",
+          "description": "Extra high reasoning depth for complex problems"
+        },
+        {
+          "effort": "max",
+          "description": "Maximum reasoning depth for the hardest problems"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 2,
+      "multi_agent_version": "v2",
+      "use_responses_lite": false,
+      "include_skills_usage_instructions": false,
+      "auto_review_model_override": null,
+      "auto_compact_token_limit": null,
+      "comp_hash": "3000",
+      "reasoning_summary_format": "experimental",
+      "default_reasoning_summary": "none",
+      "supports_search_tool": true,
+      "supports_reasoning_summaries": true,
+      "default_service_tier": null,
+      "experimental_supported_tools": [],
+      "tool_mode": null,
+      "upgrade": null,
+      "availability_nux": null
+    },
+    {
+      "slug": "gemini-3.1-pro",
+      "display_name": "Gemini 3.1 Pro",
+      "description": "Google flagship (Feb 2026). 2M-token context. Native video input (mp4/mov/webm, up to 5 min, 1080p). $2 input / $12 output per MTok — best long-context multimodal retrieval in this list.",
+      "context_window": 2000000,
+      "max_context_window": 2000000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced reasoning"
+        },
+        {
+          "effort": "high",
+          "description": "Deep reasoning (default)"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 2
+    },
+    {
+      "slug": "gpt-5.5",
+      "display_name": "GPT-5.5",
+      "description": "OpenAI flagship (Apr 2026). 922K-token context, $5 input / $20 output per MTok. Multi-step workflows, tool use, and persistent agent execution. Top-1 on GPQA Diamond (93.5%) at release.",
+      "context_window": 922000,
+      "max_context_window": 922000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced reasoning"
+        },
+        {
+          "effort": "high",
+          "description": "Deep reasoning (default)"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 2
+    },
+    {
+      "slug": "gpt-5.6-terra",
+      "display_name": "GPT-5.6 Terra",
+      "description": "OpenAI balanced model (GPT-5.6 family). $2.50 input / $15 output per MTok. Sits between Sol and Luna — competitive with GPT-5.5 at significantly lower cost.",
+      "context_window": 400000,
+      "max_context_window": 400000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "medium",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced reasoning (default)"
+        },
+        {
+          "effort": "high",
+          "description": "Deep reasoning"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 2
+    },
+    {
+      "slug": "MiniMax-M3",
+      "display_name": "MiniMax-M3",
+      "description": "MiniMax Agent Model — MoE 23B active / 428B total, native multimodal (text/image/video), 1M context. Sourced from local ~/.codex/models.json baseline.",
+      "context_window": 1000000,
+      "max_context_window": 1000000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": false,
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 3
+    },
+    {
+      "slug": "claude-opus-4-5",
+      "display_name": "Claude Opus 4.5",
+      "description": "Anthropic flagship (Nov 2025). Best SWE-bench Verified at launch (80.9%). Input $5 / Output $25 per MTok. Effort parameter (low/medium/high) for cost-quality tradeoffs.",
+      "context_window": 500000,
+      "max_context_window": 500000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses (similar quality to Sonnet 4.5)"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced effort — close to Sonnet 4.5 quality at 76% fewer output tokens"
+        },
+        {
+          "effort": "high",
+          "description": "Full Opus 4.5 capability"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 3
+    },
+    {
+      "slug": "claude-opus-4-6",
+      "display_name": "Claude Opus 4.6",
+      "description": "Anthropic flagship (Feb 2026). First Opus with 1M-token context (beta) and Adaptive Thinking. 128K max output, BigLaw Bench 90.2, Finance Agent 60.7. Same pricing as 4.5: $5/$25 per MTok.",
+      "context_window": 1000000,
+      "max_context_window": 1000000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses with minimal thinking"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced adaptive thinking"
+        },
+        {
+          "effort": "high",
+          "description": "Deep adaptive thinking"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 3
+    },
+    {
+      "slug": "claude-opus-4-7",
+      "display_name": "Claude Opus 4.7",
+      "description": "Anthropic Opus 4.7 (Apr 2026). Stronger SWE-bench and long-running workflows than 4.6, sharper instruction following and self-verification. $5/$25 per MTok.",
+      "context_window": 1000000,
+      "max_context_window": 1000000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced effort"
+        },
+        {
+          "effort": "high",
+          "description": "Full Opus 4.7 capability"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 3
+    },
+    {
+      "slug": "claude-opus-4-8",
+      "display_name": "Claude Opus 4.8",
+      "description": "Anthropic Opus 4.8 (May 2026). Stronger coding, agentic workflows and honesty. Same $5/$25 pricing as 4.7. Introduces Effort control + Fast mode + dynamic parallel subagent orchestration in Claude Code.",
+      "context_window": 1000000,
+      "max_context_window": 1000000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced effort"
+        },
+        {
+          "effort": "high",
+          "description": "Full Opus 4.8 capability"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 3
+    },
+    {
+      "slug": "claude-opus-5",
+      "display_name": "Claude Opus 5",
+      "description": "Anthropic's everyday coding/knowledge-work flagship. Stronger than Opus 4.8 at the same $5/$25 price point; configures effort for intelligence/speed/token-efficiency. Use Fable 5 for the frontier; Opus 5 for cost-effective production.",
+      "context_window": 1000000,
+      "max_context_window": 1000000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced effort"
+        },
+        {
+          "effort": "high",
+          "description": "Full Opus 5 capability"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 3
+    },
+    {
+      "slug": "claude-fable-5",
+      "display_name": "Claude Fable 5",
+      "description": "Anthropic frontier (Jun 2026). Mythos-class architecture, 1M context, $10/$50 per MTok. SWE-Bench Pro 80.3%, 24h 50M-line Ruby migration in benchmark. Auto-routes high-risk (cyber/bio/chem/distillation) requests to a separate model.",
+      "context_window": 1000000,
+      "max_context_window": 1000000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced effort"
+        },
+        {
+          "effort": "high",
+          "description": "Full Fable 5 frontier capability"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 4
+    },
+    {
+      "slug": "gpt-5.6-sol",
+      "display_name": "GPT-5.6 Sol",
+      "description": "OpenAI flagship (2026, GPT-5.6 family). $5 input / $30 output per MTok. New 'max' reasoning effort + ultra mode that spawns subagents. Strong on command-line coding, long-horizon security, genomics.",
+      "context_window": 400000,
+      "max_context_window": 400000,
+      "effective_context_window_percent": 95,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supports_parallel_tool_calls": true,
+      "supports_image_detail_original": true,
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "support_verbosity": true,
+      "default_verbosity": "low",
+      "apply_patch_tool_type": "freeform",
+      "web_search_tool_type": "text",
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses"
+        },
+        {
+          "effort": "medium",
+          "description": "Balanced reasoning"
+        },
+        {
+          "effort": "high",
+          "description": "Deep reasoning"
+        },
+        {
+          "effort": "max",
+          "description": "Frontier reasoning with subagent delegation"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "minimal_client_version": "0.144.0",
+      "supported_in_api": true,
+      "priority": 4
+    }
+  ]
+}

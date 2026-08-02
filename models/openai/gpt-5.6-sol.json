@@ -1,0 +1,46 @@
+{
+  "slug": "gpt-5.6-sol",
+  "display_name": "GPT-5.6 Sol",
+  "description": "OpenAI flagship (2026, GPT-5.6 family). $5 input / $30 output per MTok. New 'max' reasoning effort + ultra mode that spawns subagents. Strong on command-line coding, long-horizon security, genomics.",
+  "context_window": 400000,
+  "max_context_window": 400000,
+  "effective_context_window_percent": 95,
+  "input_modalities": [
+    "text",
+    "image"
+  ],
+  "supports_parallel_tool_calls": true,
+  "supports_image_detail_original": true,
+  "truncation_policy": {
+    "mode": "tokens",
+    "limit": 10000
+  },
+  "support_verbosity": true,
+  "default_verbosity": "low",
+  "apply_patch_tool_type": "freeform",
+  "web_search_tool_type": "text",
+  "default_reasoning_level": "high",
+  "supported_reasoning_levels": [
+    {
+      "effort": "low",
+      "description": "Fast responses"
+    },
+    {
+      "effort": "medium",
+      "description": "Balanced reasoning"
+    },
+    {
+      "effort": "high",
+      "description": "Deep reasoning"
+    },
+    {
+      "effort": "max",
+      "description": "Frontier reasoning with subagent delegation"
+    }
+  ],
+  "shell_type": "shell_command",
+  "visibility": "list",
+  "minimal_client_version": "0.144.0",
+  "supported_in_api": true,
+  "priority": 4
+}

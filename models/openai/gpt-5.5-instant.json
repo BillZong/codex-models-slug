@@ -1,0 +1,27 @@
+{
+  "slug": "gpt-5.5-instant",
+  "display_name": "GPT-5.5 Instant",
+  "description": "OpenAI fast variant (May 2026). 400K-token context, lower latency than flagship GPT-5.5. Drop-in for chat/intent-classification workloads where reasoning depth is less critical.",
+  "context_window": 400000,
+  "max_context_window": 400000,
+  "effective_context_window_percent": 95,
+  "input_modalities": ["text", "image"],
+  "supports_parallel_tool_calls": true,
+  "supports_image_detail_original": true,
+  "truncation_policy": { "mode": "tokens", "limit": 10000 },
+  "support_verbosity": true,
+  "default_verbosity": "low",
+  "apply_patch_tool_type": "freeform",
+  "web_search_tool_type": "text",
+  "default_reasoning_level": "low",
+  "supported_reasoning_levels": [
+    { "effort": "low",  "description": "Fast responses (default)" },
+    { "effort": "medium","description": "Balanced reasoning" },
+    { "effort": "high", "description": "Deep reasoning" }
+  ],
+  "shell_type": "shell_command",
+  "visibility": "list",
+  "minimal_client_version": "0.144.0",
+  "supported_in_api": true,
+  "priority": 1
+}
