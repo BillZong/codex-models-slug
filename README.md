@@ -135,31 +135,35 @@ The character-level TOML state machine (`_scan_line`, `_key_of`, `_val_of`) is t
 ## Supported Models
 
 > The table and per-model detail blocks below are **auto-generated** by `scripts/update-readme.sh`. Hand-edit the surrounding prose; let the script own the data.
+>
+> **Picker column legend** — `✅ list` = shown in Codex's `/model` picker; `👁 exp` = `experimental`, hidden from the picker but usable via `model = "<slug>"` in `config.toml`; `🚫 hidden` = not exposed to the picker or the install script.
+>
+> **Visibility transform** — by default `scripts/build.sh` runs in `core` mode and bumps every model with `priority > 2` to `experimental` (so the picker stays at 12 entries, not 20). Pass `--visibility=full` to keep everything as `list`, or add `"_visibility_pinned": true` to a model file to opt out of the transform for that specific entry.
 
 <!-- BEGIN: MODELS_TABLE -->
 
-| # | Slug | Display Name | Provider | Context | Reasoning | Priority |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | [`deepseek-v4-flash`](models/deepseek/deepseek-v4-flash.json) | DeepSeek-V4-Flash | `deepseek` | 1,048,576 | low, high, max | 1 |
-| 2 | [`gemini-3.5-flash`](models/google/gemini-3.5-flash.json) | Gemini 3.5 Flash | `google` | 1,000,000 | low, medium, high | 1 |
-| 3 | [`gemini-3.6-flash`](models/google/gemini-3.6-flash.json) | Gemini 3.6 Flash | `google` | 1,000,000 | low, medium, high | 1 |
-| 4 | [`gpt-5.5-instant`](models/openai/gpt-5.5-instant.json) | GPT-5.5 Instant | `openai` | 400,000 | low, medium, high | 1 |
-| 5 | [`gpt-5.6-luna`](models/openai/gpt-5.6-luna.json) | GPT-5.6 Luna | `openai` | 128,000 | low, medium, high | 1 |
-| 6 | [`kimi-k3`](models/kimi/kimi-k3.json) | Kimi K3 | `kimi` | 1,048,576 | low, high, max | 1 |
-| 7 | [`claude-sonnet-4-5`](models/anthropic/claude-sonnet-4.5.json) | Claude Sonnet 4.5 | `anthropic` | 200,000 | low, medium, high | 2 |
-| 8 | [`claude-sonnet-4-6`](models/anthropic/claude-sonnet-4.6.json) | Claude Sonnet 4.6 | `anthropic` | 1,000,000 | low, medium, high | 2 |
-| 9 | [`deepseek-v4-pro`](models/deepseek/deepseek-v4-pro.json) | DeepSeek-V4-Pro | `deepseek` | 1,048,576 | low, high, max | 2 |
-| 10 | [`gemini-3.1-pro`](models/google/gemini-3.1-pro.json) | Gemini 3.1 Pro | `google` | 2,000,000 | low, medium, high | 2 |
-| 11 | [`gpt-5.5`](models/openai/gpt-5.5.json) | GPT-5.5 | `openai` | 922,000 | low, medium, high | 2 |
-| 12 | [`gpt-5.6-terra`](models/openai/gpt-5.6-terra.json) | GPT-5.6 Terra | `openai` | 400,000 | low, medium, high | 2 |
-| 13 | [`MiniMax-M3`](models/minimax/MiniMax-M3.json) | MiniMax-M3 | `minimax` | 1,000,000 | — | 3 |
-| 14 | [`claude-opus-4-5`](models/anthropic/claude-opus-4.5.json) | Claude Opus 4.5 | `anthropic` | 500,000 | low, medium, high | 3 |
-| 15 | [`claude-opus-4-6`](models/anthropic/claude-opus-4.6.json) | Claude Opus 4.6 | `anthropic` | 1,000,000 | low, medium, high | 3 |
-| 16 | [`claude-opus-4-7`](models/anthropic/claude-opus-4.7.json) | Claude Opus 4.7 | `anthropic` | 1,000,000 | low, medium, high | 3 |
-| 17 | [`claude-opus-4-8`](models/anthropic/claude-opus-4.8.json) | Claude Opus 4.8 | `anthropic` | 1,000,000 | low, medium, high | 3 |
-| 18 | [`claude-opus-5`](models/anthropic/claude-opus-5.json) | Claude Opus 5 | `anthropic` | 1,000,000 | low, medium, high | 3 |
-| 19 | [`claude-fable-5`](models/anthropic/claude-fable-5.json) | Claude Fable 5 | `anthropic` | 1,000,000 | low, medium, high | 4 |
-| 20 | [`gpt-5.6-sol`](models/openai/gpt-5.6-sol.json) | GPT-5.6 Sol | `openai` | 400,000 | low, medium, high, max | 4 |
+| # | Slug | Display Name | Provider | Context | Reasoning | Priority | Picker |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | [`deepseek-v4-flash`](models/deepseek/deepseek-v4-flash.json) | DeepSeek-V4-Flash | `deepseek` | 1,048,576 | low, high, max | 1 | ✅ list |
+| 2 | [`gemini-3.5-flash`](models/google/gemini-3.5-flash.json) | Gemini 3.5 Flash | `google` | 1,000,000 | low, medium, high | 1 | ✅ list |
+| 3 | [`gemini-3.6-flash`](models/google/gemini-3.6-flash.json) | Gemini 3.6 Flash | `google` | 1,000,000 | low, medium, high | 1 | ✅ list |
+| 4 | [`gpt-5.5-instant`](models/openai/gpt-5.5-instant.json) | GPT-5.5 Instant | `openai` | 400,000 | low, medium, high | 1 | ✅ list |
+| 5 | [`gpt-5.6-luna`](models/openai/gpt-5.6-luna.json) | GPT-5.6 Luna | `openai` | 128,000 | low, medium, high | 1 | ✅ list |
+| 6 | [`kimi-k3`](models/kimi/kimi-k3.json) | Kimi K3 | `kimi` | 1,048,576 | low, high, max | 1 | ✅ list |
+| 7 | [`claude-sonnet-4-5`](models/anthropic/claude-sonnet-4.5.json) | Claude Sonnet 4.5 | `anthropic` | 200,000 | low, medium, high | 2 | ✅ list |
+| 8 | [`claude-sonnet-4-6`](models/anthropic/claude-sonnet-4.6.json) | Claude Sonnet 4.6 | `anthropic` | 1,000,000 | low, medium, high | 2 | ✅ list |
+| 9 | [`deepseek-v4-pro`](models/deepseek/deepseek-v4-pro.json) | DeepSeek-V4-Pro | `deepseek` | 1,048,576 | low, high, max | 2 | ✅ list |
+| 10 | [`gemini-3.1-pro`](models/google/gemini-3.1-pro.json) | Gemini 3.1 Pro | `google` | 2,000,000 | low, medium, high | 2 | ✅ list |
+| 11 | [`gpt-5.5`](models/openai/gpt-5.5.json) | GPT-5.5 | `openai` | 922,000 | low, medium, high | 2 | ✅ list |
+| 12 | [`gpt-5.6-terra`](models/openai/gpt-5.6-terra.json) | GPT-5.6 Terra | `openai` | 400,000 | low, medium, high | 2 | ✅ list |
+| 13 | [`MiniMax-M3`](models/minimax/MiniMax-M3.json) | MiniMax-M3 | `minimax` | 1,000,000 | — | 3 | 👁 exp |
+| 14 | [`claude-opus-4-5`](models/anthropic/claude-opus-4.5.json) | Claude Opus 4.5 | `anthropic` | 500,000 | low, medium, high | 3 | 👁 exp |
+| 15 | [`claude-opus-4-6`](models/anthropic/claude-opus-4.6.json) | Claude Opus 4.6 | `anthropic` | 1,000,000 | low, medium, high | 3 | 👁 exp |
+| 16 | [`claude-opus-4-7`](models/anthropic/claude-opus-4.7.json) | Claude Opus 4.7 | `anthropic` | 1,000,000 | low, medium, high | 3 | 👁 exp |
+| 17 | [`claude-opus-4-8`](models/anthropic/claude-opus-4.8.json) | Claude Opus 4.8 | `anthropic` | 1,000,000 | low, medium, high | 3 | 👁 exp |
+| 18 | [`claude-opus-5`](models/anthropic/claude-opus-5.json) | Claude Opus 5 | `anthropic` | 1,000,000 | low, medium, high | 3 | 👁 exp |
+| 19 | [`claude-fable-5`](models/anthropic/claude-fable-5.json) | Claude Fable 5 | `anthropic` | 1,000,000 | low, medium, high | 4 | 👁 exp |
+| 20 | [`gpt-5.6-sol`](models/openai/gpt-5.6-sol.json) | GPT-5.6 Sol | `openai` | 400,000 | low, medium, high, max | 4 | 👁 exp |
 <!-- END: MODELS_TABLE -->
 
 ### Per-model details

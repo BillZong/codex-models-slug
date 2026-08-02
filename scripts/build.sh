@@ -3,14 +3,28 @@
 #
 # Behavior:
 #   1. Walks models/ and collects every <provider>/<model>.json
-#   2. Validates each file is JSON, has a "slug" field, and slug == file basename
+#   2. Validates each file is JSON, has a "slug" field, slug matches filename
+#      (with a tolerance for Anthropic's dot↔dash convention: claude-opus-4.5.json
+#      ↔ slug claude-opus-4-5), and no duplicate slugs
 #   3. Emits models.json = { "models": [ ... ] } sorted by (priority, slug)
-#   4. Refuses to overwrite if written models.json is missing key models
+#   4. Applies a visibility transform before writing (--visibility flag)
+#
+# Visibility modes (controls which models show up in Codex's /model picker):
+#   core   (default) — priority ≤ 2 stays "list"; priority ≥ 3 becomes
+#                       "experimental" (still usable via `model = "<slug>"` in
+#                       config.toml, but hidden from the picker)
+#   full           — every model keeps whatever visibility its JSON declares
+#   preserve       — alias for "full"
+#
+# Per-file opt-out: add `"_visibility_pinned": true` to a model file to keep
+# its declared visibility even in core mode.
 #
 # Usage:
-#   scripts/build.sh                # writes ./models.json
-#   scripts/build.sh --check        # only validates, exits non-zero on error
-#   scripts/build.sh --out=PATH     # write to a different path
+#   scripts/build.sh                       # core, writes ./models.json
+#   scripts/build.sh --visibility=full     # keep all "list"
+#   scripts/build.sh --threshold=3         # core but with a different cutoff
+#   scripts/build.sh --check               # only validate, don't write
+#   scripts/build.sh --out=PATH            # write to a different path
 
 set -euo pipefail
 
@@ -19,16 +33,29 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 MODELS_DIR="$REPO_ROOT/models"
 OUT_PATH="$REPO_ROOT/models.json"
 CHECK_ONLY=0
+VISIBILITY_MODE="core"
+LIST_THRESHOLD=2   # priority ≤ this stays "list" in core mode
+
+usage() {
+  sed -n '2,28p' "$0" | sed 's/^# \?//'
+}
 
 for arg in "$@"; do
   case "$arg" in
-    --check) CHECK_ONLY=1 ;;
-    --out=*) OUT_PATH="${arg#--out=}" ;;
-    -h|--help)
-      sed -n '2,16p' "$0" | sed 's/^# \?//'
-      exit 0
+    --check)               CHECK_ONLY=1 ;;
+    --out=*)               OUT_PATH="${arg#--out=}" ;;
+    --visibility=core)     VISIBILITY_MODE="core" ;;
+    --visibility=full)     VISIBILITY_MODE="full" ;;
+    --visibility=preserve) VISIBILITY_MODE="full" ;;
+    --threshold=*)
+      LIST_THRESHOLD="${arg#--threshold=}"
+      if ! [[ "$LIST_THRESHOLD" =~ ^[0-9]+$ ]]; then
+        echo "✗ --threshold must be a non-negative integer" >&2
+        exit 2
+      fi
       ;;
-    *) echo "Unknown arg: $arg" >&2; exit 2 ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "Unknown arg: $arg" >&2; usage; exit 2 ;;
   esac
 done
 
@@ -37,7 +64,6 @@ if [ ! -d "$MODELS_DIR" ]; then
   exit 1
 fi
 
-# Pick a JSON validator: prefer python3 (always present on macOS/Linux Codex envs).
 PY=''
 for cand in python3 python; do
   if command -v "$cand" >/dev/null 2>&1; then PY="$cand"; break; fi
@@ -47,7 +73,6 @@ if [ -z "$PY" ]; then
   exit 1
 fi
 
-# Collect all .json files under models/<provider>/
 shopt -s nullglob
 FILES=( "$MODELS_DIR"/*/*.json )
 shopt -u nullglob
@@ -58,16 +83,17 @@ fi
 
 echo "→ Found ${#FILES[@]} model files under models/"
 
-# Use Python for the merge — robust against weird whitespace/comments and lets us
-# validate each file in one pass.
-"$PY" - "$REPO_ROOT" "$OUT_PATH" "$CHECK_ONLY" "${FILES[@]}" <<'PYEOF'
-import json, os, sys, re
+"$PY" - "$REPO_ROOT" "$OUT_PATH" "$CHECK_ONLY" \
+       "$VISIBILITY_MODE" "$LIST_THRESHOLD" "${FILES[@]}" <<'PYEOF'
+import json, os, sys
 from pathlib import Path
 
-repo_root = Path(sys.argv[1])
-out_path  = Path(sys.argv[2])
-check_only = sys.argv[3] == "1"
-files      = sys.argv[4:]
+repo_root      = Path(sys.argv[1])
+out_path       = Path(sys.argv[2])
+check_only     = sys.argv[3] == "1"
+visibility_mode = sys.argv[4]
+list_threshold  = int(sys.argv[5])
+files           = sys.argv[6:]
 
 errors = []
 items = []
@@ -90,9 +116,6 @@ for f in files:
     if not isinstance(slug, str) or not slug:
         errors.append(f"{rel}: missing or invalid 'slug' field")
         continue
-    # Slug may use '-' (Anthropic API style: claude-opus-4-5) while the file
-    # uses '.' for readability (claude-opus-4.5.json). Accept both directions
-    # of the dot↔dash transform.
     expected_basename = fpath.stem
     if slug != expected_basename and slug != expected_basename.replace(".", "-"):
         errors.append(
@@ -113,7 +136,7 @@ if errors:
         print(f"  • {e}", file=sys.stderr)
     sys.exit(1)
 
-# Sort by (priority ascending, slug). priority missing/None goes last.
+# Sort by (priority ascending, slug). Missing/non-int priority goes last.
 def sort_key(m):
     p = m.get("priority")
     if not isinstance(p, int):
@@ -122,8 +145,33 @@ def sort_key(m):
 
 items.sort(key=sort_key)
 
+# --- Visibility transform ---
+# In core mode, anything with priority > threshold gets bumped to "experimental"
+# unless the JSON already declares it as something else (e.g. "hidden").
+# We also honor a "manual" opt-out: if the JSON has a "_visibility_pinned": true
+# field, leave the entry alone regardless of mode.
+list_count = 0
+experimental_count = 0
+hidden_count = 0
+for m in items:
+    pinned = m.pop("_visibility_pinned", False)
+    if pinned or visibility_mode == "full":
+        pass  # leave as-is
+    else:
+        # core mode: re-derive visibility from priority
+        priority = m.get("priority")
+        if isinstance(priority, int) and priority > list_threshold:
+            m["visibility"] = "experimental"
+
+    v = m.get("visibility", "list")
+    if v == "list":          list_count += 1
+    elif v == "experimental": experimental_count += 1
+    elif v == "hidden":       hidden_count += 1
+
 if check_only:
-    print(f"✓ {len(items)} models validated. No output written (--check).")
+    print(f"✓ {len(items)} models validated ({list_count} list, "
+          f"{experimental_count} experimental, {hidden_count} hidden). "
+          f"No output written (--check).")
     sys.exit(0)
 
 with open(out_path, "w", encoding="utf-8") as fh:
@@ -135,11 +183,13 @@ try:
     rel_out = out_path.relative_to(repo_root)
 except ValueError:
     rel_out = out_path
-print(f"✓ Wrote {rel_out} with {len(items)} models")
+print(f"✓ Wrote {rel_out} with {len(items)} models "
+      f"({list_count} list / {experimental_count} experimental / {hidden_count} hidden)")
+print(f"  visibility mode: {visibility_mode}" + (f" (list threshold = priority ≤ {list_threshold})" if visibility_mode == "core" else ""))
+print()
 for m in items:
     p = m.get("priority")
-    print(f"    [p={p if p is not None else '—':>3}] {m.get('slug'):<28}  {m.get('display_name', '')}")
+    v = m.get("visibility", "list")
+    v_marker = {"list": "list        ", "experimental": "experimental", "hidden": "hidden      "}.get(v, v)
+    print(f"    [p={p if p is not None else '—':>3}] [{v_marker}] {m.get('slug'):<28}  {m.get('display_name', '')}")
 PYEOF
-
-# The python heredoc already exits non-zero on validation error.
-# If we got here in non-check mode, the file was written.

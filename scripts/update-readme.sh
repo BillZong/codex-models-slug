@@ -52,12 +52,22 @@ readme_path    = Path(sys.argv[3])
 check_only     = sys.argv[4] == "1"
 write_stdout   = sys.argv[5] == "1"
 
-# -------- 1. collect models from models/<provider>/*.json --------
+# -------- 1. collect models --------
 
+# We read TWO sources:
+#   - models/<provider>/*.json  : canonical, source of truth for fields like
+#     slug/display_name/description/...  This is what contributors edit.
+#   - models.json                : the assembled catalog (with any build-time
+#     transforms applied, e.g. visibility bumped to "experimental" for high
+#     priority in core mode).  This is what we render in README.
+#
+# The merge: for each (provider, slug) in the catalog, copy the source-file
+# fields and overlay the catalog's visibility (so it reflects the actual
+# transformed value rather than the source-of-truth value).
+
+# Step 1: index the source files by slug.
 errors = []
-items = []
-provider_for = {}  # slug -> provider directory name
-
+source_by_slug = {}  # slug -> (provider, data, relpath)
 for fpath in sorted(models_dir.glob("*/*.json")):
     rel = fpath.relative_to(repo_root)
     try:
@@ -73,20 +83,45 @@ for fpath in sorted(models_dir.glob("*/*.json")):
     if not isinstance(slug, str) or not slug:
         errors.append(f"{rel}: missing slug")
         continue
-    # Tolerate slug↔filename . vs - difference (Anthropic style).
     expected = fpath.stem
     if slug != expected and slug != expected.replace(".", "-"):
         errors.append(f"{rel}: slug '{slug}' does not match filename '{expected}.json'")
         continue
     provider = fpath.parent.name
-    provider_for[slug] = provider
-    items.append((provider, slug, data))
+    source_by_slug[slug] = (provider, data, rel)
 
 if errors:
     print("✗ Model files invalid:", file=sys.stderr)
     for e in errors:
         print(f"  • {e}", file=sys.stderr)
     sys.exit(1)
+
+# Step 2: load the catalog and merge.
+catalog_path = repo_root / "models.json"
+if not catalog_path.exists():
+    print(f"✗ {catalog_path.relative_to(repo_root)} not found. Run: bash scripts/build.sh",
+          file=sys.stderr)
+    sys.exit(1)
+with open(catalog_path, encoding="utf-8") as fh:
+    catalog = json.load(fh)
+
+items = []
+seen_slugs = set()
+for m in catalog.get("models", []):
+    slug = m.get("slug")
+    if slug in seen_slugs:
+        continue
+    seen_slugs.add(slug)
+    src = source_by_slug.get(slug)
+    if not src:
+        # Source file was deleted between build & update — skip rather than fail
+        continue
+    provider, src_data, _rel = src
+    # Use the source-of-truth data (most fields) but overlay the catalog's
+    # visibility, which is the post-build value.
+    merged = dict(src_data)
+    merged["visibility"] = m.get("visibility", merged.get("visibility", "list"))
+    items.append((provider, slug, merged))
 
 # Sort by (priority asc, slug).
 def sort_key(t):
@@ -120,8 +155,8 @@ for i, (provider, slug, m) in enumerate(items, 1):
 # We need the actual file basenames (which may differ from slug due to . vs -).
 # Rebuild the list with the basename carried in.
 table_lines = []
-table_lines.append("| # | Slug | Display Name | Provider | Context | Reasoning | Priority |")
-table_lines.append("| --- | --- | --- | --- | --- | --- | --- |")
+table_lines.append("| # | Slug | Display Name | Provider | Context | Reasoning | Priority | Picker |")
+table_lines.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
 for i, (provider, slug, m) in enumerate(items, 1):
     # Find the actual file under this provider dir to grab the basename.
     candidates = list((repo_root / "models" / provider).glob("*.json"))
@@ -140,9 +175,15 @@ for i, (provider, slug, m) in enumerate(items, 1):
     ctx = fmt_int(m.get("context_window", "—"))
     levels = ", ".join(r.get("effort", "?") for r in (m.get("supported_reasoning_levels") or [])) or "—"
     priority = m.get("priority", "—")
+    visibility = m.get("visibility", "list")
+    picker = {
+        "list": "✅ list",
+        "experimental": "👁 exp",
+        "hidden": "🚫 hidden",
+    }.get(visibility, visibility)
     table_lines.append(
         f"| {i} | [`{slug}`](models/{provider}/{fname}) | "
-        f"{m.get('display_name', '—')} | `{provider}` | {ctx} | {levels} | {priority} |"
+        f"{m.get('display_name', '—')} | `{provider}` | {ctx} | {levels} | {priority} | {picker} |"
     )
 
 table_block = "\n".join(table_lines) + "\n"

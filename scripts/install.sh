@@ -60,17 +60,21 @@ warn() { printf '%s!%s %s\n' "$C_YEL" "$C_RST" "$*"; }
 die()  { printf '\n%s✗ %s%s\n' "$C_RED" "$*" "$C_RST" >&2; exit 1; }
 head1(){ printf '\n%s%s%s\n' "$C_B" "$*" "$C_RST"; }
 
-# Read user input. When stdin is a pipe, read stdin first; otherwise read /dev/tty
-# so curl|bash still works.
+# Read user input. When stdin is a pipe, read stdin first; otherwise (or as a
+# fallback when stdin was exhausted) read /dev/tty so curl|bash still works.
+# If /dev/tty is also unavailable (e.g. running in a CI / non-interactive
+# sandbox), just leave the answer empty — the caller will treat that as
+# "invalid input" and exit gracefully rather than crashing.
 read_tty() {
   local __var="$1" __prompt="$2" __ans='' __got=1
   if [ ! -t 0 ]; then
     printf '%s' "$__prompt"
     if IFS= read -r __ans; then __got=0; fi
   fi
-  if [ "$__got" -ne 0 ] && [ -r /dev/tty ]; then
-    printf '%s' "$__prompt" > /dev/tty
-    IFS= read -r __ans < /dev/tty || __ans=''
+  if [ "$__got" -ne 0 ] && { exec 3</dev/tty; } 2>/dev/null; then
+    printf '%s' "$__prompt" >&3 2>/dev/null
+    IFS= read -r __ans <&3 2>/dev/null || __ans=''
+    exec 3<&-
   fi
   eval "$__var=\$__ans"
 }
@@ -139,11 +143,52 @@ provider_preset() {
   return 1
 }
 
-# Build a one-line description of a model from its JSON (slug, display_name, ctx, priority).
-describe_model() {
+# Build a compact summary string for a model. Echoes a single line like:
+#   "ctx=1.0M  modalities=text+img  default_reasoning=high  visibility=list"
+#   (fields the menu uses to render the row)
+model_summary() {
   local slug="$1"
   "$PY" - "$MODELS_JSON" "$slug" <<'PYEOF' 2>/dev/null
 import json, sys
+path, slug = sys.argv[1], sys.argv[2]
+def fmt_ctx(n):
+    if not isinstance(n, int): return "—"
+    if n >= 1_000_000: return f"{n/1_000_000:.1f}M"
+    if n >= 1_000:     return f"{n/1_000:.0f}K"
+    return str(n)
+def fmt_mods(arr):
+    if not arr: return "—"
+    out = []
+    for m in arr:
+        m = m.lower()
+        if m in ("text", "txt"):           out.append("text")
+        elif m in ("image", "img"):        out.append("img")
+        elif m in ("video", "vid"):        out.append("vid")
+        elif m in ("audio", "aud"):        out.append("aud")
+        else:                              out.append(m)
+    return "+".join(out)
+try:
+    with open(path, encoding="utf-8") as f:
+        d = json.load(f)
+except Exception:
+    print("\t".join(["—"]*4)); sys.exit(0)
+for m in d.get("models", []):
+    if m.get("slug") == slug:
+        print("\t".join([
+            fmt_ctx(m.get("context_window")),
+            fmt_mods(m.get("input_modalities") or []),
+            m.get("default_reasoning_level") or "—",
+            m.get("visibility", "list"),
+        ]))
+        break
+PYEOF
+}
+
+# Return a short description (single line, max ~90 chars).
+model_description() {
+  local slug="$1"
+  "$PY" - "$MODELS_JSON" "$slug" <<'PYEOF' 2>/dev/null
+import json, sys, textwrap
 path, slug = sys.argv[1], sys.argv[2]
 try:
     with open(path, encoding="utf-8") as f:
@@ -152,15 +197,18 @@ except Exception:
     sys.exit(0)
 for m in d.get("models", []):
     if m.get("slug") == slug:
-        dn = m.get("display_name", "")
-        ctx = m.get("context_window", 0)
-        p = m.get("priority", "")
-        print(f"{dn} (context={ctx}, priority={p})")
+        dsc = m.get("description", "") or ""
+        # Collapse whitespace, then wrap & take first line
+        dsc = " ".join(dsc.split())
+        if not dsc:
+            print(""); sys.exit(0)
+        wrapped = textwrap.wrap(dsc, width=90)
+        print(wrapped[0] if wrapped else "")
         break
 PYEOF
 }
 
-# List all model slugs in models.json, one per line.
+# List all model slugs in models.json, one per line, sorted by (priority, slug).
 list_slugs() {
   "$PY" - "$MODELS_JSON" <<'PYEOF' 2>/dev/null
 import json, sys
@@ -169,6 +217,20 @@ with open(sys.argv[1], encoding="utf-8") as f:
 for m in sorted(d.get("models", []), key=lambda x: (x.get("priority") if isinstance(x.get("priority"), int) else 9999, x.get("slug",""))):
     print(m.get("slug",""))
 PYEOF
+}
+
+# Look up the provider directory for a given slug (e.g. "claude-opus-4-8" -> "anthropic").
+slug_to_provider() {
+  local slug="$1"
+  case "$slug" in
+    deepseek-*) printf 'deepseek' ;;
+    kimi-*)     printf 'kimi' ;;
+    MiniMax-*)  printf 'minimax' ;;
+    claude-*)   printf 'anthropic' ;;
+    gpt-*)      printf 'openai' ;;
+    gemini-*)   printf 'google' ;;
+    *)          printf '' ;;
+  esac
 }
 
 # Read the slug list into SLUGS array (POSIX-portable; no mapfile).
@@ -214,44 +276,156 @@ detect_client || die "未检测到 Codex CLI 或 ChatGPT 桌面客户端。
 客户端已安装但尚未运行过。请先运行一次 Codex / ChatGPT，
 或设置 CODEX_HOME 环境变量后重试。"
 
-# Build a numbered menu of all models.
+# Build a numbered menu of all models, grouped by provider, with rich
+# metadata per row. The user can toggle between "list only" (default) and
+# "show all (including experimental)" with `L`.
 if [ ${#SLUGS[@]} -eq 0 ]; then
   die "$MODELS_JSON 中没有可用模型，请先 bash scripts/build.sh 生成"
 fi
 
-info ""
-info "请选择要使用的模型："
-i=1
+# Snapshot of all model records as tab-separated lines, used to render the
+# menu multiple times when the user toggles `L`. We compute it once and keep
+# it as a simple "<slug>\t<ctx>\t<mods>\t<def_reason>\t<visibility>\t<desc>"
+# array, one entry per model in the same order as SLUGS.
+META=()
 for s in "${SLUGS[@]}"; do
-  desc="$(describe_model "$s")"
-  marker=''
-  [ "$s" = "$LAST_SLUG" ] && marker="${C_GRN}●${C_RST}"
-  printf "  %s%2d%s. %-22s  %s  %s\n" "$C_B" "$i" "$C_RST" "$s" "$desc" "$marker"
-  i=$((i+1))
+  ctx=''; mods=''; reason=''; vis=''; desc=''
+  IFS=$'\t' read -r ctx mods reason vis < <(model_summary "$s" || true)
+  desc="$(model_description "$s" || true)"
+  META+=( "$ctx"$'\t'"$mods"$'\t'"$reason"$'\t'"$vis"$'\t'"$desc" )
 done
-info "  ${C_B}A${C_RST}.  添加自定义 provider（base_url + api key + 已有 model）"
-if [ -d "$BACKUP_DIR" ]; then
-  info "  ${C_B}R${C_RST}.  恢复默认 Codex 配置（删除本脚本写入的所有内容）"
-fi
-info ""
+
+# Decide which slugs are visible in the picker for a given visibility filter.
+# VISIBLE_SLUGS / VISIBLE_META are rebuilt by render_menu.
+SHOW_ALL=0   # 0 = list only, 1 = include experimental
+RERENDER=1   # when toggled, the caller loops back to render the menu again
+
+render_menu() {
+  local idx n ctx mods reason vis desc provider cur_provider
+  local list_n=0 exp_n=0
+  VISIBLE_SLUGS=()
+  VISIBLE_META=()
+  idx=0
+  for s in "${SLUGS[@]}"; do
+    meta="${META[$idx]}"
+    ctx="${meta%%$'\t'*}";     meta="${meta#*$'\t'}"
+    mods="${meta%%$'\t'*}";    meta="${meta#*$'\t'}"
+    reason="${meta%%$'\t'*}";  meta="${meta#*$'\t'}"
+    vis="${meta%%$'\t'*}";     meta="${meta#*$'\t'}"
+    desc="$meta"
+    if [ "$SHOW_ALL" -eq 0 ] && [ "$vis" != "list" ]; then
+      idx=$((idx+1)); continue
+    fi
+    VISIBLE_SLUGS+=( "$s" )
+    VISIBLE_META+=( "$ctx"$'\t'"$mods"$'\t'"$reason"$'\t'"$vis"$'\t'"$desc" )
+    if [ "$vis" = "experimental" ]; then
+      exp_n=$((exp_n+1))
+    else
+      list_n=$((list_n+1))
+    fi
+    idx=$((idx+1))
+  done
+
+  info ""
+  head1 "请选择要使用的模型"
+  if [ "$SHOW_ALL" -eq 0 ] && [ "$exp_n" -gt 0 ]; then
+    info "${C_DIM}  当前显示 list 模式的 ${#VISIBLE_SLUGS[@]} 个 model。"
+    info "${C_DIM}  还有 $exp_n 个 experimental 未显示（按 L 切换）${C_RST}"
+  elif [ "$SHOW_ALL" -eq 1 ]; then
+    info "${C_DIM}  当前显示全部 ${#VISIBLE_SLUGS[@]} 个 model（list=$list_n, experimental=$exp_n）"
+    info "${C_DIM}  按 L 切回仅 list 模式${C_RST}"
+  fi
+  info "${C_DIM}  字段: # | slug | ctx | modalities | def-reason | display name"
+  info "${C_DIM}  第二行是描述。experimental 标签表示 Codex picker 不会显示，但本脚本可直接选用。${C_RST}"
+  info ""
+
+  # Render rows grouped by provider.
+  idx=0
+  n=0
+  cur_provider=''
+  for s in "${VISIBLE_SLUGS[@]}"; do
+    meta="${VISIBLE_META[$idx]}"
+    ctx="${meta%%$'\t'*}";     meta="${meta#*$'\t'}"
+    mods="${meta%%$'\t'*}";    meta="${meta#*$'\t'}"
+    reason="${meta%%$'\t'*}";  meta="${meta#*$'\t'}"
+    vis="${meta%%$'\t'*}";     meta="${meta#*$'\t'}"
+    desc="$meta"
+
+    n=$((n+1))
+    provider="$(slug_to_provider "$s")"
+    if [ "$provider" != "$cur_provider" ]; then
+      info "${C_DIM}── ${provider:-unknown} ──${C_RST}"
+      cur_provider="$provider"
+    fi
+
+    # Marker: ● = currently active, ▼ = experimental
+    if [ "$s" = "$LAST_SLUG" ]; then
+      marker="${C_GRN}●${C_RST}"
+    elif [ "$vis" = "experimental" ]; then
+      marker="${C_DIM}▽${C_RST}"
+    else
+      marker=" "
+    fi
+
+    if [ "$vis" = "experimental" ]; then
+      # dim the whole row (except the marker) for experimental
+      printf "  %s%2d${C_RST}  %s %s%-22s${C_RST}  %s%-5s${C_RST}  %s%-13s${C_RST}  %s%-6s${C_RST}\n" \
+        "$C_B" "$n" "$marker" "$C_DIM" "$s" "$C_DIM" "$ctx" "$C_DIM" "$mods" "$C_DIM" "$reason"
+    else
+      printf "  %s%2d${C_RST}  %s %-22s  %-5s  %-13s  %-6s\n" \
+        "$C_B" "$n" "$marker" "$s" "$ctx" "$mods" "$reason"
+    fi
+
+    if [ -n "$desc" ]; then
+      printf "        %s%s${C_RST}\n" "$C_DIM" "$desc"
+    fi
+    idx=$((idx+1))
+  done
+
+  info ""
+  info "  ${C_B}A${C_RST}.  添加自定义 provider（base_url + api key + 已有 model）"
+  if [ -d "$BACKUP_DIR" ]; then
+    info "  ${C_B}R${C_RST}.  恢复默认 Codex 配置（删除本脚本写入的所有内容）"
+  fi
+  if [ "$SHOW_ALL" -eq 0 ] && [ "$exp_n" -gt 0 ]; then
+    info "  ${C_B}L${C_RST}.  切换显示模式（也显示 experimental 隐藏项）"
+  elif [ "$SHOW_ALL" -eq 1 ]; then
+    info "  ${C_B}L${C_RST}.  切回仅 list 模式"
+  fi
+  info "  ${C_B}?${C_RST}.  输入编号直接选"
+  info ""
+}
 
 CHOICE=''
 ATTEMPT=0
 while :; do
-  read_tty CHOICE "输入编号 / A / R: "
+  render_menu
+  read_tty CHOICE "输入编号 / A / R / L: "
   case "$CHOICE" in
     R|r) DO_RESTORE=1; break ;;
     A|a) DO_CUSTOM=1; break ;;
+    L|l)
+      if [ "$SHOW_ALL" -eq 0 ]; then SHOW_ALL=1; else SHOW_ALL=0; fi
+      continue  # re-render the menu
+      ;;
+    '?'|h|help)
+      info "  编号 = 选择对应 model"
+      info "  A   = 临时添加自定义 provider（base_url + api key）"
+      info "  R   = 还原到安装前的 config.toml"
+      info "  L   = 切换 list-only ↔ 全部显示"
+      info "  ?   = 显示这个帮助"
+      continue
+      ;;
     *)
-      if [ -n "$CHOICE" ] && [ "$CHOICE" -ge 1 ] 2>/dev/null && [ "$CHOICE" -le "${#SLUGS[@]}" ]; then
-        SELECTED_SLUG="${SLUGS[$((CHOICE-1))]}"
+      if [ -n "$CHOICE" ] && [ "$CHOICE" -ge 1 ] 2>/dev/null && [ "$CHOICE" -le "${#VISIBLE_SLUGS[@]}" ]; then
+        SELECTED_SLUG="${VISIBLE_SLUGS[$((CHOICE-1))]}"
         break
       fi
       ;;
   esac
   ATTEMPT=$((ATTEMPT+1))
   [ "$ATTEMPT" -ge 3 ] && die "无效选择，已退出（未修改任何文件）。"
-  warn "无效输入，请输入 1-${#SLUGS[@]}、A 或 R。"
+  warn "无效输入，请输入 1-${#VISIBLE_SLUGS[@]}、A、R、L 或 ?（输入 ? 看帮助）。"
 done
 
 # ---------------------------------------------------------------- restore

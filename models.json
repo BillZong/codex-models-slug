@@ -559,7 +559,8 @@
       "supports_image_detail_original": false,
       "minimal_client_version": "0.144.0",
       "supported_in_api": true,
-      "priority": 3
+      "priority": 3,
+      "visibility": "experimental"
     },
     {
       "slug": "claude-opus-4-5",
@@ -598,7 +599,7 @@
         }
       ],
       "shell_type": "shell_command",
-      "visibility": "list",
+      "visibility": "experimental",
       "minimal_client_version": "0.144.0",
       "supported_in_api": true,
       "priority": 3
@@ -640,7 +641,7 @@
         }
       ],
       "shell_type": "shell_command",
-      "visibility": "list",
+      "visibility": "experimental",
       "minimal_client_version": "0.144.0",
       "supported_in_api": true,
       "priority": 3
@@ -682,7 +683,7 @@
         }
       ],
       "shell_type": "shell_command",
-      "visibility": "list",
+      "visibility": "experimental",
       "minimal_client_version": "0.144.0",
       "supported_in_api": true,
       "priority": 3
@@ -724,7 +725,7 @@
         }
       ],
       "shell_type": "shell_command",
-      "visibility": "list",
+      "visibility": "experimental",
       "minimal_client_version": "0.144.0",
       "supported_in_api": true,
       "priority": 3
@@ -766,7 +767,7 @@
         }
       ],
       "shell_type": "shell_command",
-      "visibility": "list",
+      "visibility": "experimental",
       "minimal_client_version": "0.144.0",
       "supported_in_api": true,
       "priority": 3
@@ -808,7 +809,7 @@
         }
       ],
       "shell_type": "shell_command",
-      "visibility": "list",
+      "visibility": "experimental",
       "minimal_client_version": "0.144.0",
       "supported_in_api": true,
       "priority": 4
@@ -854,7 +855,7 @@
         }
       ],
       "shell_type": "shell_command",
-      "visibility": "list",
+      "visibility": "experimental",
       "minimal_client_version": "0.144.0",
       "supported_in_api": true,
       "priority": 4
